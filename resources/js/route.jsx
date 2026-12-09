@@ -158,6 +158,8 @@ import BillPayment from './banking/bill-payment';
 import BillPaymentReport from './banking/bill-payment-report';
 import BillSearchTransaction from './banking/bill-search-transaction';
 import BillPaymentInvoice from './banking/BillPaymentInvoice';
+import CibilCheck from './banking/cibil-check';
+import CibilReportPage from './banking/cibil-report';
 import ListAccounts from './banking/accounts';
 import AccountsList from './banking/accounts-list';
 import ViewAccount from './banking/view-account';
@@ -544,6 +546,13 @@ const AppRoutes = () => (
             <Route path="banking/bill/search-transaction" element={<BillPayment />} />
             <Route path="bill-payment-invoice" element={<BillPayment />} />
             <Route path="banking/bill-payment-invoice" element={<BillPayment />} />
+            <Route path="cibil" element={<CibilCheck />} />
+            <Route path="cibil-check" element={<CibilCheck />} />
+            <Route path="banking/cibil-check" element={<CibilCheck />} />
+            <Route path="banking/cibil-check-report" element={<CibilCheck />} />
+            <Route path="banking/cibil-report" element={<CibilReportPage />} />
+            <Route path="banking/cibil-report/:txnid" element={<CibilReportPage />} />
+            <Route path="cibil-report/:txnid" element={<CibilReportPage />} />
 
             {/* Recharge Operator Management CRUD */}
             <Route path="recharge/operator" element={<RechargeOperatorReport />} />
