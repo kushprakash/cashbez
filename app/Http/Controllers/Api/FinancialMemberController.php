@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\Setting;
 use App\Models\Financial\FinancialMember;
 use App\Models\Financial\FinancialAccount;
 use App\Models\Financial\FinancialTransaction;
@@ -132,14 +133,19 @@ class FinancialMemberController extends Controller
                 $user->update(['remember_token' => $token]);
             }
 
+            $adminId = $member->admin_id ?? Setting::resolveBrandingAdminId($user);
+            $branding = Setting::getBrandingByAdminId($adminId);
+
             return response()->json([
                 'status' => 1,
                 'is_registered' => true,
                 'message' => 'Login successful!',
                 'token' => $user->remember_token,
+                'branding' => $branding,
                 'data' => [
                     'member' => $member,
                     'user' => $user,
+                    'branding' => $branding,
                 ]
             ]);
         }
@@ -241,14 +247,18 @@ class FinancialMemberController extends Controller
             'kyc_status' => 'PENDING', // Default pending until KYC approved
         ]);
 
+        $branding = Setting::getBrandingByAdminId($adminId);
+
         return response()->json([
             'status' => 1,
             'message' => 'Member registered successfully!',
             'token' => $token,
+            'branding' => $branding,
             'data' => [
                 'member' => $member,
                 'user' => $user,
                 'agent_code' => $agentCode,
+                'branding' => $branding,
             ]
         ]);
     }
@@ -265,9 +275,13 @@ class FinancialMemberController extends Controller
 
         $memberData = $auth['member']->toArray();
         $memberData['has_mpin'] = !empty($auth['member']->mpin);
+        $adminId = $auth['member']->admin_id ?? Setting::resolveBrandingAdminId($auth['user']);
+        $branding = Setting::getBrandingByAdminId($adminId);
+        $memberData['branding'] = $branding;
 
         return response()->json([
             'status' => 1,
+            'branding' => $branding,
             'data' => $memberData
         ]);
     }

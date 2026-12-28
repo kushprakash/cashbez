@@ -2108,7 +2108,7 @@ class MerchantController extends Controller
                 'aadhaarNumber'  => 'required|string',
                 'bankID'         => 'required|string',
                 'aepsType'       => 'required|string|in:CW,M',
-                'amount'         => 'required|numeric|min:5000',
+                'amount'         => 'required|numeric|gt:4000',
             ]);
 
             if ($validator->fails()) {

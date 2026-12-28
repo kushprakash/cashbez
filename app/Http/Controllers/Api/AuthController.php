@@ -423,9 +423,11 @@ class AuthController extends Controller
         $role = DB::table('roles')->where('id', $user1->role)->first();
         $user1->role_name = $role->name ?? 'Unknown';
 
-        $user12 = User::where('mid', $user1->admin_mid)->first();
-        $sett = DB::table('settings')->where('user_id', $user12->id)->select('logo')->first();
-        $user1->logo = $sett->logo ?? 'https://enexa.in/images/enexa-logo-mix-white.png?id=83e17363ed5f59867f1cb9c59b3c5f56';
+        $branding = Setting::getBrandingForUser($user1);
+        $user1->admin_id = $branding['admin_id'];
+        $user1->company_name = $branding['company_name'] ?? $user1->shop_name ?? 'NEXA iPAY';
+        $user1->logo = $branding['logo'] ?? 'https://enexa.in/images/enexa-logo-mix-white.png?id=83e17363ed5f59867f1cb9c59b3c5f56';
+        $user1->branding = $branding;
 
         $this->logVisitors($request, $user1->mid);
         return response()->json([
@@ -434,6 +436,7 @@ class AuthController extends Controller
             'access_token' => $token,
             'token_type'   => 'bearer',
             'user'         => $user1,
+            'branding'     => $branding,
         ]);
     }
 
@@ -472,21 +475,13 @@ class AuthController extends Controller
         $user->role_name = $role->name ?? 'Unknown';
 
 
-        $adminUser = null;
-        if (!empty($user->admin_mid)) {
-            $adminUser = User::where('mid', $user->admin_mid)->first();
-        }
-        $targetUserId = $adminUser ? $adminUser->id : ($user->id == 1 || $user->role == 1 ? $user->id : ($user->admin_id ?? 1));
-
-        $sett = DB::table('settings')->where('user_id', $targetUserId)->first();
-        if (!$sett) {
-            $sett = DB::table('settings')->where('status', 1)->first() ?? DB::table('settings')->first();
-        }
-
-        $companyName = $sett->company_name ?? $user->shop_name ?? 'FINANCIAL SERVICES LIMITED';
+        $branding = Setting::getBrandingForUser($user);
+        $companyName = $branding['company_name'] ?? $user->shop_name ?? 'FINANCIAL SERVICES LIMITED';
+        $user->admin_id = $branding['admin_id'];
         $user->company_name = $companyName;
-        $user->company_logo = $sett->logo ?? null;
-        $user->logo = $sett->logo ?? 'https://enexa.in/images/enexa-logo-mix-white.png?id=83e17363ed5f59867f1cb9c59b3c5f56';
+        $user->company_logo = $branding['logo'] ?? null;
+        $user->logo = $branding['logo'] ?? 'https://enexa.in/images/enexa-logo-mix-white.png?id=83e17363ed5f59867f1cb9c59b3c5f56';
+        $user->branding = $branding;
         $userKyc = DB::table('user_kyc')->where('user_id', $user->id)->first();
         $user->kyc = $userKyc;
         $user->photo = $userKyc->photo ?? url('').'/assets/images/users/avatar-1.jpg';
@@ -498,7 +493,8 @@ class AuthController extends Controller
         return response()->json([
             'status' => 1,
             'message' => 'User profile fetched successfully',
-            'user' => $user
+            'user' => $user,
+            'branding' => $branding,
         ]);
     }
 

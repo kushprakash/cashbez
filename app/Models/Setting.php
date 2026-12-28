@@ -121,4 +121,92 @@ class Setting extends Model
         
         return self::create($data);
     }
+
+    /**
+     * Resolve effective branding admin_id for a User (role 2 white-label or super admin 1)
+     */
+    public static function resolveBrandingAdminId($user): int
+    {
+        if (!$user) {
+            return 1;
+        }
+        if ((int) ($user->role ?? 0) === 1 || (int) ($user->id ?? 0) === 1) {
+            return 1;
+        }
+        if ((int) ($user->role ?? 0) === 2) {
+            return (int) $user->id;
+        }
+        if (!empty($user->admin_mid)) {
+            $adminUser = User::where('mid', $user->admin_mid)->first();
+            if ($adminUser) {
+                if ((int) $adminUser->role === 2) {
+                    return (int) $adminUser->id;
+                }
+                if ((int) $adminUser->role === 1 || (int) $adminUser->id === 1) {
+                    return 1;
+                }
+                return (int) ($adminUser->admin_id ?? $adminUser->id);
+            }
+        }
+        if (!empty($user->refer_by)) {
+            $referUser = User::where('mid', $user->refer_by)->first();
+            if ($referUser) {
+                return self::resolveBrandingAdminId($referUser);
+            }
+        }
+        return (int) ($user->admin_id ?? 1);
+    }
+
+    /**
+     * Get normalized branding payload for a given admin user_id from settings table
+     */
+    public static function getBrandingByAdminId($adminId): array
+    {
+        $resolvedId = (int) ($adminId ?: 1);
+        $setting = self::where('user_id', $resolvedId)->first();
+
+        if (!$setting && $resolvedId !== 1) {
+            $setting = self::where('user_id', 1)->first();
+        }
+        if (!$setting) {
+            $setting = self::where('status', 1)->first() ?? self::first();
+        }
+
+        $formatAsset = function ($val) {
+            if (empty($val)) {
+                return null;
+            }
+            return filter_var($val, FILTER_VALIDATE_URL) ? $val : url('storage/' . $val);
+        };
+
+        return [
+            'admin_id' => $resolvedId,
+            'user_id' => $setting ? (int) $setting->user_id : $resolvedId,
+            'company_name' => $setting->company_name ?? null,
+            'logo' => $setting ? ($setting->logo_url ?? $formatAsset($setting->logo)) : null,
+            'footer_logo' => $setting ? ($setting->footer_logo_url ?? $formatAsset($setting->footer_logo)) : null,
+            'favicon' => $setting ? ($setting->favicon_url ?? $formatAsset($setting->favicon)) : null,
+            'sign' => $setting ? $formatAsset($setting->sign) : null,
+            'about' => $setting->about ?? null,
+            'copy_right' => $setting->copy_right ?? null,
+            'address' => $setting->address ?? null,
+            'email' => $setting->email ?? null,
+            'website' => $setting->website ?? null,
+            'whatsapp_no' => $setting->whatsapp_no ?? null,
+            'mobile_no' => $setting->mobile_no ?? null,
+            'landline_no' => $setting->landline_no ?? null,
+            'theme_color_primary' => $setting->theme_color_primary ?? null,
+            'theme_color_secondary' => $setting->theme_color_secondary ?? null,
+            'playstore_url' => $setting->playstore_url ?? null,
+            'playstore_qr_img' => $setting ? ($setting->playstore_qr_img_url ?? $formatAsset($setting->playstore_qr_img)) : null,
+        ];
+    }
+
+    /**
+     * Get normalized branding payload for a User model
+     */
+    public static function getBrandingForUser($user): array
+    {
+        return self::getBrandingByAdminId(self::resolveBrandingAdminId($user));
+    }
 }

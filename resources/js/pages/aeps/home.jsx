@@ -1288,8 +1288,8 @@ const Home = () => {
         return;
       }
 
-      // Check if amount > 5000 for CW or M, enforce OTP generation and entry before capture
-      if ((selectedMode === 'CW' || selectedMode === 'M') && parseFloat(amount) > 5000) {
+      // Check if amount > 4000 for CW or M, enforce OTP generation and entry before capture
+      if ((selectedMode === 'CW' || selectedMode === 'M') && parseFloat(amount) > 4000) {
         if (!txnOtpRequestId) {
           await handleSendAepsOtp();
           return;
@@ -1477,8 +1477,8 @@ const Home = () => {
       return;
     }
 
-    if ((selectedMode === 'CW' || selectedMode === 'M') && parseFloat(amount) > 5000 && !aepsOtp) {
-      toast.error('Aadhaar OTP is required for transactions above ₹5,000');
+    if ((selectedMode === 'CW' || selectedMode === 'M') && parseFloat(amount) > 4000 && !aepsOtp) {
+      toast.error('Aadhaar OTP is required for transactions above ₹4,000');
       setShowAepsOtpModal(true);
       return;
     }
@@ -3313,7 +3313,7 @@ const Home = () => {
       </div>
       {showTwoFAModal && <div className="modal-backdrop fade show"></div>}
 
-      {/* AEPS > 5000 OTP Modal */}
+      {/* AEPS > 4000 OTP Modal */}
       <div className={`modal fade ${showAepsOtpModal ? 'show' : ''}`}
         style={{ display: showAepsOtpModal ? 'block' : 'none' }}
         tabIndex="-1"
@@ -3334,7 +3334,7 @@ const Home = () => {
             <div className="modal-body">
               <div className="alert alert-warning">
                 <i className="bi bi-shield-exclamation me-2"></i>
-                As per NPCI guidelines, transactions above ₹5,000 require customer Aadhaar OTP verification.
+                As per NPCI guidelines, transactions above ₹4,000 require customer Aadhaar OTP verification.
               </div>
               <div className="mb-3">
                 <label className="form-label">Transaction Amount</label>
