@@ -1302,6 +1302,8 @@ class UtilityController extends Controller
                     ?? data_get($rj, 'data.txnId') 
                     ?? $user1;
 
+
+
                 $ope = data_get($rj, $oprTxnKey) 
                     ?? data_get($rj, 'opt_id') 
                     ?? data_get($rj, 'OPID') 
@@ -1359,6 +1361,8 @@ class UtilityController extends Controller
                 }
 
                 $rem1 = ($rem === 'Insufficient Balance') ? 'Server Down Try again' : $rem;
+
+                $txn = $txn ?? ($rj['data']['txnId'] ?? $user1);
 
                 $jsonResponseData = is_array($rj) ? json_encode($rj, JSON_UNESCAPED_SLASHES) : $res_data;
                 $opeStr = (is_array($ope) || is_object($ope)) ? '' : (string)$ope;
