@@ -1372,7 +1372,6 @@ class UtilityController extends Controller
                 Recharge::where('oid', (string) $user1)->update([
                     'status' => $sts2,
                     'rrmarks' => $rem1,
-                    'oprator' => $opeStr,
                     'txnid' => $ope,
                     'response_data' => $jsonResponseData
                 ]);
