@@ -1244,7 +1244,7 @@ class UtilityController extends Controller
                     $sts2 = 'pending';
                 }
 
-                 DB::table('logs')
+                DB::table('logs')
                 ->where('txnid', (string) $user1)
                 ->where('type', $request->type == 2 ? 'DTH_Recharge' : 'Mobile_Recharge')
                 ->update([
@@ -1299,6 +1299,7 @@ class UtilityController extends Controller
                     ?? data_get($rj, 'rpid') 
                     ?? data_get($rj, 'orderId') 
                     ?? data_get($rj, 'data.rpid') 
+                    ?? data_get($rj, 'data.txnId') 
                     ?? $user1;
 
                 $ope = data_get($rj, $oprTxnKey) 
@@ -1420,7 +1421,7 @@ class UtilityController extends Controller
                 // ✅ Step 12: Return Final Response
                 $transactionData = [
                     'orderId' => $txn,
-                    'txnId' => $user1,
+                    'txnId' => $txnStr,
                     'resText' => $rem,
                     'operator' => $ope
                 ];
