@@ -1484,6 +1484,8 @@ class UtilityController extends Controller
             // Get latest DB data after status update
             $recharge->refresh();
 
+            unset($recharge->request_data, $recharge->response_data);
+
             if (is_array($result)) {
 
                 $results[] = [
