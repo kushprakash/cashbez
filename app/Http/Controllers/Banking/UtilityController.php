@@ -1373,7 +1373,7 @@ class UtilityController extends Controller
                     'status' => $sts2,
                     'rrmarks' => $rem1,
                     'oprator' => $opeStr,
-                    'txnid' => $txnStr,
+                    'txnid' => $ope,
                     'response_data' => $jsonResponseData
                 ]);
 
